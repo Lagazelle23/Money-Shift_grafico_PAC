@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAC ETF MSCI World vs PAC su Fondo Attivo — Money Shift</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: #faf9f6;
+    color: #2c2c2a;
+    padding: 32px 24px 48px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #C8A96E;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 500;
+    color: #2c2c2a;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .desc {
+    font-size: 13px;
+    color: #888780;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .controls {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    align-items: flex-end;
+  }
+
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ctrl-label {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #888780;
+  }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ctrl-val {
+    font-size: 15px;
+    font-weight: 500;
+    min-width: 80px;
+    color: #2c2c2a;
+  }
+
+  input[type=range] {
+    width: 140px;
+    accent-color: #C8A96E;
+    cursor: pointer;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .metric-card {
+    background: #fff;
+    border: 1px solid #e8e6df;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .metric-yr {
+    font-size: 12px;
+    color: #888780;
+    margin-bottom: 6px;
+  }
+
+  .metric-etf {
+    font-size: 18px;
+    font-weight: 500;
+    color: #1D9E75;
+    margin-bottom: 3px;
+  }
+
+  .metric-fund {
+    font-size: 13px;
+    color: #D85A30;
+    margin-bottom: 4px;
+  }
+
+  .metric-diff {
+    font-size: 12px;
+    font-weight: 500;
+    color: #1D9E75;
+  }
+
+  .summary {
+    background: #fff;
+    border: 1px solid #e8e6df;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #888780;
+    line-height: 1.8;
+  }
+
+  .summary strong { color: #2c2c2a; font-weight: 500; }
+  .summary .green { color: #1D9E75; font-weight: 500; }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #888780;
+  }
+
+  .leg-swatch {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    margin-bottom: 16px;
+  }
+
+  .important-box {
+    border-left: 3px solid #D85A30;
+    background: #fdf3ef;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #2c2c2a;
+  }
+
+  .important-box strong {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #D85A30;
+    margin-bottom: 6px;
+  }
+
+  .note {
+    font-size: 11px;
+    color: #aaa;
+    line-height: 1.6;
+    font-style: italic;
+    border-top: 1px solid #e8e6df;
+    padding-top: 14px;
+    margin-top: 8px;
+  }
+
+  .footer {
+    margin-top: 36px;
+    padding-top: 14px;
+    border-top: 1px solid #e8e6df;
+    font-size: 11px;
+    color: #C8A96E;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  @media (max-width: 500px) {
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .controls { gap: 16px; }
+    h1 { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<p class="brand">Money Shift · Laura Anna Ballerio</p>
+<h1>PAC ETF MSCI World vs PAC su fondo attivo</h1>
+<p class="desc">Sposta i cursori per simulare con i tuoi numeri. La differenza di pochi punti percentuali nei costi sembra piccola — su 20 anni non lo è.</p>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Versamento mensile</span>
+    <div class="ctrl-row">
+      <input type="range" min="50" max="500" step="50" value="100" id="monthly">
+      <span class="ctrl-val" id="monthly-out">€100/mese</span>
+    </div>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Rendimento netto ETF</span>
+    <div class="ctrl-row">
+      <input type="range" min="4" max="8" step="0.5" value="6.5" id="rate-etf">
+      <span class="ctrl-val" id="rate-etf-out">6.5%</span>
+    </div>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Rendimento netto fondo</span>
+    <div class="ctrl-row">
+      <input type="range" min="1" max="5" step="0.5" value="3.7" id="rate-fund">
+      <span class="ctrl-val" id="rate-fund-out">3.7%</span>
+    </div>
+  </div>
+</div>
+
+<div class="metric-grid" id="metrics"></div>
+<div class="summary" id="summary"></div>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-swatch" style="background:#1D9E75;"></div> PAC ETF MSCI World (netto)</div>
+  <div class="leg-item"><div class="leg-swatch" style="background:#D85A30;"></div> PAC su fondo attivo (netto)</div>
+  <div class="leg-item"><div class="leg-swatch" style="background:#378ADD; border-top:1px dashed #378ADD;"></div> Capitale versato</div>
+</div>
+
+<div class="chart-wrap">
+  <canvas id="chart" role="img" aria-label="Confronto crescita PAC ETF MSCI World vs PAC su fondo attivo su 20 anni"></canvas>
+</div>
+
+<div class="important-box">
+  <strong>Importante</strong>
+  Quando vai in banca chiedendo di mettere da parte dei soldi ogni mese, ti possono proporre formule diverse. Alcune sono investimenti veri e propri — il che significa che il capitale non è garantito. Puoi ritrovarti, in certi periodi, con un valore inferiore a quello che hai versato. È fondamentale sapere cosa ti stanno offrendo e fare domande specifiche prima di firmare, per non confondere un piano di accumulo su fondi con un salvadanaio dove quello che metti è sempre al sicuro.
+</div>
+
+<p class="note">
+  Rendimenti netti stimati: PAC ETF MSCI World: lordo storico ~9% annuo, costi 0,2%, tassazione italiana 26% sui guadagni → ~6,5% netto. PAC su fondo attivo: lordo medio ~7%, costi di gestione ~2%, tassazione 26% → ~3,7% netto. Simulazione con rendimento annuo medio costante — nella realtà i mercati oscillano. I rendimenti passati non garantiscono quelli futuri. Questo strumento è educazione finanziaria, non consulenza.
+</p>
+
+<div class="footer">© Laura Anna Ballerio — Money Shift 2025</div>
+
+<script>
+const milestones = [7, 10, 15, 20];
+
+function pac(monthly, rate, years) {
+  const r = rate / 12;
+  const n = years * 12;
+  const fv = monthly * ((Math.pow(1 + r, n) - 1) / r);
+  const capital = monthly * n;
+  return { fv: Math.round(fv), capital: Math.round(capital) };
+}
+
+function series(monthly, rate) {
+  const vals = [], caps = [];
+  for (let y = 1; y <= 20; y++) {
+    const d = pac(monthly, rate, y);
+    vals.push(d.fv);
+    caps.push(d.capital);
+  }
+  return { vals, caps };
+}
+
+const labels = Array.from({ length: 20 }, (_, i) => 'Anno ' + (i + 1));
+let chart;
+
+function render() {
+  const monthly = parseInt(document.getElementById('monthly').value);
+  const rateEtf = parseFloat(document.getElementById('rate-etf').value) / 100;
+  const rateFund = parseFloat(document.getElementById('rate-fund').value) / 100;
+
+  document.getElementById('monthly-out').textContent = '€' + monthly + '/mese';
+  document.getElementById('rate-etf-out').textContent = (rateEtf * 100).toFixed(1) + '%';
+  document.getElementById('rate-fund-out').textContent = (rateFund * 100).toFixed(1) + '%';
+
+  const etf = series(monthly, rateEtf);
+  const fund = series(monthly, rateFund);
+
+  // metrics
+  document.getElementById('metrics').innerHTML = milestones.map(y => {
+    const e = pac(monthly, rateEtf, y);
+    const f = pac(monthly, rateFund, y);
+    const diff = e.fv - f.fv;
+    return `<div class="metric-card">
+      <p class="metric-yr">${y} anni</p>
+      <p class="metric-etf">€${e.fv.toLocaleString('it-IT')}</p>
+      <p class="metric-fund">Fondo: €${f.fv.toLocaleString('it-IT')}</p>
+      <p class="metric-diff">+€${diff.toLocaleString('it-IT')} con ETF</p>
+    </div>`;
+  }).join('');
+
+  // summary
+  const e20 = pac(monthly, rateEtf, 20);
+  const f20 = pac(monthly, rateFund, 20);
+  const diff20 = e20.fv - f20.fv;
+  const cap20 = monthly * 240;
+  const pct = Math.round(diff20 / cap20 * 100);
+  document.getElementById('summary').innerHTML = `
+    <span>Capitale versato in 20 anni: <strong>€${cap20.toLocaleString('it-IT')}</strong></span>
+    <span>Differenza a 20 anni: <span class="green">+€${diff20.toLocaleString('it-IT')}</span> con ETF</span>
+    <span>Ovvero <span class="green">${pct}% in più</span> rispetto al versato</span>
+  `;
+
+  const ptR = labels.map((_, i) => milestones.includes(i + 1) ? 5 : 0);
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('chart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'PAC ETF MSCI World',
+          data: etf.vals,
+          borderColor: '#1D9E75',
+          backgroundColor: 'rgba(29,158,117,0.08)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2.5,
+          pointRadius: ptR,
+          pointBackgroundColor: '#1D9E75',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        },
+        {
+          label: 'PAC su fondo attivo',
+          data: fund.vals,
+          borderColor: '#D85A30',
+          backgroundColor: 'rgba(216,90,48,0.05)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2.5,
+          pointRadius: ptR,
+          pointBackgroundColor: '#D85A30',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        },
+        {
+          label: 'Capitale versato',
+          data: etf.caps,
+          borderColor: '#378ADD',
+          backgroundColor: 'rgba(55,138,221,0.05)',
+          fill: true,
+          tension: 0,
+          borderWidth: 1.5,
+          borderDash: [5, 4],
+          pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.dataset.label + ': €' + Math.round(ctx.raw).toLocaleString('it-IT'),
+            afterBody: items => {
+              const y = items[0].dataIndex + 1;
+              if (milestones.includes(y)) {
+                const e = pac(monthly, rateEtf, y);
+                const f = pac(monthly, rateFund, y);
+                return ['Differenza: +€' + (e.fv - f.fv).toLocaleString('it-IT') + ' con ETF'];
+              }
+              return [];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { autoSkip: true, maxTicksLimit: 10, font: { size: 11 }, color: '#aaa' },
+          grid: { display: false }
+        },
+        y: {
+          ticks: {
+            callback: v => '€' + Math.round(v / 1000) + 'k',
+            font: { size: 11 },
+            color: '#aaa'
+          },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        }
+      }
+    }
+  });
+}
+
+document.getElementById('monthly').addEventListener('input', render);
+document.getElementById('rate-etf').addEventListener('input', render);
+document.getElementById('rate-fund').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
